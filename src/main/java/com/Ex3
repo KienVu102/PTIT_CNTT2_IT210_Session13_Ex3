@@ -1,0 +1,16 @@
+Phân tích kỹ thuật
+1. Tại sao thiếu CascadeType.ALL lại gây lỗi TransientObjectException?
+Trong Hibernate, một đối tượng mới tạo bằng lệnh new nhưng chưa được lưu vào DB gọi là Transient (vãng lai).
+Khi bạn lưu Prescription, Hibernate thấy bên trong nó có một danh sách PrescriptionDetail.
+Nếu không có Cascade, Hibernate sẽ không tự động lưu các Detail này. Lúc này, nó thấy Prescription
+(đang được lưu) tham chiếu đến các Detail (chưa được lưu - transient), dẫn đến xung đột và báo lỗi.
+CascadeType.ALL ra lệnh: "Khi tôi làm gì với Đơn thuốc (Lưu/Xóa/Sửa), hãy làm y hệt như vậy với các
+Chi tiết đơn thuốc bên trong".
+
+2. Tại sao nên dùng FetchType.LAZY cho danh sách chi tiết?
+LAZY (Trì hoãn): Chỉ khi nào bạn gọi prescription.getDetails() thì Hibernate mới truy vấn DB để lấy
+dữ liệu chi tiết.
+
+EAGER (Sốt sắng): Cứ lấy Đơn thuốc là nó "lôi" hết Chi tiết ra dù bạn có cần hay không.
+Lý do dùng LAZY: Tiết kiệm tài nguyên. Một đơn thuốc có thể có hàng chục loại thuốc, nếu bạn chỉ muốn
+xem ngày kê đơn mà Hibernate lôi cả đống chi tiết ra sẽ làm chậm hệ thống (vấn đề hiệu năng).
